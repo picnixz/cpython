@@ -10,14 +10,24 @@ preserve
 #include "pycore_modsupport.h"    // _PyArg_UnpackKeywords()
 
 PyDoc_STRVAR(py_sha3_new__doc__,
-"sha3_224(data=b\'\', *, usedforsecurity=True, string=None)\n"
+"sha3_224(data=b\'\', *, usedforsecurity=True)\n"
 "--\n"
 "\n"
 "Return a new SHA3 hash object.");
 
 static PyObject *
-py_sha3_new_impl(PyTypeObject *type, PyObject *data_obj, int usedforsecurity,
-                 PyObject *string);
+py_sha3_new_impl(PyTypeObject *type, PyObject *data, int usedforsecurity);
+
+// Emit compiler warnings when we get to Python 3.19.
+#if PY_VERSION_HEX >= 0x031300C0
+#  error "Update the clinic input of '_sha3.sha3_224.__new__'."
+#elif PY_VERSION_HEX >= 0x031300A0
+#  ifdef _MSC_VER
+#    pragma message ("Update the clinic input of '_sha3.sha3_224.__new__'.")
+#  else
+#    warning "Update the clinic input of '_sha3.sha3_224.__new__'."
+#  endif
+#endif
 
 static PyObject *
 py_sha3_new(PyTypeObject *type, PyObject *args, PyObject *kwargs)
@@ -54,9 +64,8 @@ py_sha3_new(PyTypeObject *type, PyObject *args, PyObject *kwargs)
     PyObject * const *fastargs;
     Py_ssize_t nargs = PyTuple_GET_SIZE(args);
     Py_ssize_t noptargs = nargs + (kwargs ? PyDict_GET_SIZE(kwargs) : 0) - 0;
-    PyObject *data_obj = NULL;
+    PyObject *data = NULL;
     int usedforsecurity = 1;
-    PyObject *string = NULL;
 
     fastargs = _PyArg_UnpackKeywords(_PyTuple_CAST(args)->ob_item, nargs, kwargs, NULL, &_parser,
             /*minpos*/ 0, /*maxpos*/ 1, /*minkw*/ 0, /*varpos*/ 0, argsbuf);
@@ -67,7 +76,7 @@ py_sha3_new(PyTypeObject *type, PyObject *args, PyObject *kwargs)
         goto skip_optional_pos;
     }
     if (fastargs[0]) {
-        data_obj = fastargs[0];
+        data = fastargs[0];
         if (!--noptargs) {
             goto skip_optional_pos;
         }
@@ -85,9 +94,21 @@ skip_optional_pos:
             goto skip_optional_kwonly;
         }
     }
-    string = fastargs[2];
+    if (fastargs[0]) {
+        PyErr_Format(PyExc_TypeError,
+                "argument for sha3_224() given by "
+                "name ('string') and %s", 0 < nargs ? "position (1)" : "name ('data')");
+        goto exit;
+    }
+    if (PyErr_WarnEx(PyExc_DeprecationWarning,
+            "Passing the argument 'string' to _sha3.sha3_224() is deprecated."
+            " Use 'data' instead. It will be removed in Python 3.19.", 1))
+    {
+        goto exit;
+    }
+    data = fastargs[2];
 skip_optional_kwonly:
-    return_value = py_sha3_new_impl(type, data_obj, usedforsecurity, string);
+    return_value = py_sha3_new_impl(type, data, usedforsecurity);
 
 exit:
     return return_value;
@@ -320,4 +341,4 @@ _sha3_shake_128_hexdigest(PyObject *self, PyObject *const *args, Py_ssize_t narg
 exit:
     return return_value;
 }
-/*[clinic end generated code: output=78284adde71d590c input=a9049054013a1b77]*/
+/*[clinic end generated code: output=cb6b22876e291f93 input=a9049054013a1b77]*/

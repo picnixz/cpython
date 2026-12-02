@@ -271,24 +271,24 @@ for __func_name in __always_supported:
         # would tell the wrong audience; code that uses a missing algorithm
         # gets a ValueError from the stub installed below.
         # The following code can be simplified in Python 3.19
-        # once "string" is removed from the signature.
+        # once "string" is removed.
         __code = f'''\
-def {__func_name}(data=__UNSET, *, usedforsecurity=True, string=__UNSET):
-    if data is __UNSET and string is not __UNSET:
+def {__func_name}(*args, usedforsecurity=True, **kwargs):
+    if "string" in kwargs:
+        if args:
+            raise TypeError("argument for {__func_name}() given by "
+                            "name ('string') and position (1)")
+        if "data" in kwargs:
+            raise TypeError("argument for {__func_name}() given by "
+                            "name ('string') and name ('data')")
         import warnings
         warnings.warn(
-            "the 'string' keyword parameter is deprecated since "
-            "Python 3.15 and slated for removal in Python 3.19; "
-            "use the 'data' keyword parameter or pass the data "
-            "to hash as a positional argument instead",
+            "Passing the argument 'string' to {__func_name}() is deprecated. "
+            "Use 'data' instead. It will be removed in Python 3.19.",
             DeprecationWarning, stacklevel=2)
-    if data is not __UNSET and string is not __UNSET:
-        raise TypeError("'data' and 'string' are mutually exclusive "
-                        "and support for 'string' keyword parameter "
-                        "is slated for removal in a future version.")
     raise ValueError("unsupported hash algorithm {__func_name}")
 '''
-        exec(__code, {"__UNSET": object()}, __locals := {})
+        exec(__code, {}, __locals := {})
         globals()[__func_name] = __locals[__func_name]
         del __code, __locals
 
