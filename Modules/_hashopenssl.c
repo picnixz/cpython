@@ -1334,11 +1334,9 @@ exit:
     return (PyObject *)self;
 }
 
-// In Python 3.19, we can remove the "STRING" argument and would also be able
-// to remove the macro (or keep it as an alias for better naming) since calls
-// to _hashlib_HASH_new_impl() would fit on 80 characters.
-#define CALL_HASHLIB_NEW(MODULE, NAME, DATA, STRING, USEDFORSECURITY)   \
-    return _hashlib_HASH_new_impl(MODULE, NAME, DATA, USEDFORSECURITY, STRING)
+// Return a new hash object using the named algorithm.
+#define CALL_HASHLIB_NEW(MODULE, NAME, DATA, USEDFORSECURITY)   \
+    return _hashlib_HASH_new_impl(MODULE, NAME, DATA, USEDFORSECURITY)
 
 /* The module-level function: new() */
 
@@ -1349,7 +1347,7 @@ _hashlib.new as _hashlib_HASH_new
     data: object(c_default="NULL") = b''
     *
     usedforsecurity: bool = True
-    string: object(c_default="NULL") = None
+    [until 3.19] string as data: object(c_default="NULL") = None
 
 Return a new hash object using the named algorithm.
 
@@ -1361,15 +1359,11 @@ The MD5 and SHA1 algorithms are always supported.
 
 static PyObject *
 _hashlib_HASH_new_impl(PyObject *module, const char *name, PyObject *data,
-                       int usedforsecurity, PyObject *string)
-/*[clinic end generated code: output=b905aaf9840c1bbd input=c34af6c6e696d44e]*/
+                       int usedforsecurity)
+/*[clinic end generated code: output=a8f7e189b913b595 input=3c90dfab0c7a1063]*/
 {
-    PyObject *data_obj;
-    if (_Py_hashlib_data_argument(&data_obj, data, string) < 0) {
-        return NULL;
-    }
     _hashlibstate *state = get_hashlib_state(module);
-    return _hashlib_HASH(state, name, data_obj, usedforsecurity);
+    return _hashlib_HASH(state, name, data, usedforsecurity);
 }
 
 
@@ -1379,7 +1373,7 @@ _hashlib.openssl_md5
     data: object(c_default="NULL") = b''
     *
     usedforsecurity: bool = True
-    string: object(c_default="NULL") = None
+    [until 3.19] string as data: object(c_default="NULL") = None
 
 Returns a md5 hash object; optionally initialized with a string
 
@@ -1387,10 +1381,10 @@ Returns a md5 hash object; optionally initialized with a string
 
 static PyObject *
 _hashlib_openssl_md5_impl(PyObject *module, PyObject *data,
-                          int usedforsecurity, PyObject *string)
-/*[clinic end generated code: output=ca8cf184d90f7432 input=e7c0adbd6a867db1]*/
+                          int usedforsecurity)
+/*[clinic end generated code: output=5f1cce61eb95f7e0 input=c7a1d69b7ea7a866]*/
 {
-    CALL_HASHLIB_NEW(module, Py_hash_md5, data, string, usedforsecurity);
+    CALL_HASHLIB_NEW(module, Py_hash_md5, data, usedforsecurity);
 }
 
 
@@ -1400,7 +1394,7 @@ _hashlib.openssl_sha1
     data: object(c_default="NULL") = b''
     *
     usedforsecurity: bool = True
-    string: object(c_default="NULL") = None
+    [until 3.19] string as data: object(c_default="NULL") = None
 
 Returns a sha1 hash object; optionally initialized with a string
 
@@ -1408,10 +1402,10 @@ Returns a sha1 hash object; optionally initialized with a string
 
 static PyObject *
 _hashlib_openssl_sha1_impl(PyObject *module, PyObject *data,
-                           int usedforsecurity, PyObject *string)
-/*[clinic end generated code: output=1736fb7b310d64be input=f7e5bb1711e952d8]*/
+                           int usedforsecurity)
+/*[clinic end generated code: output=ea1daab7efdaf64d input=e5104c7460f8083d]*/
 {
-    CALL_HASHLIB_NEW(module, Py_hash_sha1, data, string, usedforsecurity);
+    CALL_HASHLIB_NEW(module, Py_hash_sha1, data, usedforsecurity);
 }
 
 
@@ -1421,7 +1415,7 @@ _hashlib.openssl_sha224
     data: object(c_default="NULL") = b''
     *
     usedforsecurity: bool = True
-    string: object(c_default="NULL") = None
+    [until 3.19] string as data: object(c_default="NULL") = None
 
 Returns a sha224 hash object; optionally initialized with a string
 
@@ -1429,10 +1423,10 @@ Returns a sha224 hash object; optionally initialized with a string
 
 static PyObject *
 _hashlib_openssl_sha224_impl(PyObject *module, PyObject *data,
-                             int usedforsecurity, PyObject *string)
-/*[clinic end generated code: output=0d6ff57be5e5c140 input=3820fff7ed3a53b8]*/
+                             int usedforsecurity)
+/*[clinic end generated code: output=d5a4ff5be72bc355 input=e0059a6632b6342c]*/
 {
-    CALL_HASHLIB_NEW(module, Py_hash_sha224, data, string, usedforsecurity);
+    CALL_HASHLIB_NEW(module, Py_hash_sha224, data, usedforsecurity);
 }
 
 
@@ -1442,7 +1436,7 @@ _hashlib.openssl_sha256
     data: object(c_default="NULL") = b''
     *
     usedforsecurity: bool = True
-    string: object(c_default="NULL") = None
+    [until 3.19] string as data: object(c_default="NULL") = None
 
 Returns a sha256 hash object; optionally initialized with a string
 
@@ -1450,10 +1444,10 @@ Returns a sha256 hash object; optionally initialized with a string
 
 static PyObject *
 _hashlib_openssl_sha256_impl(PyObject *module, PyObject *data,
-                             int usedforsecurity, PyObject *string)
-/*[clinic end generated code: output=412ea7111555b6e7 input=9a2f115cf1f7e0eb]*/
+                             int usedforsecurity)
+/*[clinic end generated code: output=1db6c13080f72aef input=459e3a9cf2af5821]*/
 {
-    CALL_HASHLIB_NEW(module, Py_hash_sha256, data, string, usedforsecurity);
+    CALL_HASHLIB_NEW(module, Py_hash_sha256, data, usedforsecurity);
 }
 
 
@@ -1463,7 +1457,7 @@ _hashlib.openssl_sha384
     data: object(c_default="NULL") = b''
     *
     usedforsecurity: bool = True
-    string: object(c_default="NULL") = None
+    [until 3.19] string as data: object(c_default="NULL") = None
 
 Returns a sha384 hash object; optionally initialized with a string
 
@@ -1471,10 +1465,10 @@ Returns a sha384 hash object; optionally initialized with a string
 
 static PyObject *
 _hashlib_openssl_sha384_impl(PyObject *module, PyObject *data,
-                             int usedforsecurity, PyObject *string)
-/*[clinic end generated code: output=2e0dc395b59ed726 input=1ea48f6f01e77cfb]*/
+                             int usedforsecurity)
+/*[clinic end generated code: output=1b4258cc7c02309e input=e809aa001e532f6a]*/
 {
-    CALL_HASHLIB_NEW(module, Py_hash_sha384, data, string, usedforsecurity);
+    CALL_HASHLIB_NEW(module, Py_hash_sha384, data, usedforsecurity);
 }
 
 
@@ -1484,7 +1478,7 @@ _hashlib.openssl_sha512
     data: object(c_default="NULL") = b''
     *
     usedforsecurity: bool = True
-    string: object(c_default="NULL") = None
+    [until 3.19] string as data: object(c_default="NULL") = None
 
 Returns a sha512 hash object; optionally initialized with a string
 
@@ -1492,10 +1486,10 @@ Returns a sha512 hash object; optionally initialized with a string
 
 static PyObject *
 _hashlib_openssl_sha512_impl(PyObject *module, PyObject *data,
-                             int usedforsecurity, PyObject *string)
-/*[clinic end generated code: output=4bdd760388dbfc0f input=3cf56903e07d1f5c]*/
+                             int usedforsecurity)
+/*[clinic end generated code: output=f2387f7446b2e000 input=cd5d3129716340e2]*/
 {
-    CALL_HASHLIB_NEW(module, Py_hash_sha512, data, string, usedforsecurity);
+    CALL_HASHLIB_NEW(module, Py_hash_sha512, data, usedforsecurity);
 }
 
 
@@ -1507,7 +1501,7 @@ _hashlib.openssl_sha3_224
     data: object(c_default="NULL") = b''
     *
     usedforsecurity: bool = True
-    string: object(c_default="NULL") = None
+    [until 3.19] string as data: object(c_default="NULL") = None
 
 Returns a sha3-224 hash object; optionally initialized with a string
 
@@ -1515,10 +1509,10 @@ Returns a sha3-224 hash object; optionally initialized with a string
 
 static PyObject *
 _hashlib_openssl_sha3_224_impl(PyObject *module, PyObject *data,
-                               int usedforsecurity, PyObject *string)
-/*[clinic end generated code: output=6d8dc2a924f3ba35 input=7f14f16a9f6a3158]*/
+                               int usedforsecurity)
+/*[clinic end generated code: output=aad65c507f6b7115 input=f21ad921a7557eea]*/
 {
-    CALL_HASHLIB_NEW(module, Py_hash_sha3_224, data, string, usedforsecurity);
+    CALL_HASHLIB_NEW(module, Py_hash_sha3_224, data, usedforsecurity);
 }
 
 /*[clinic input]
@@ -1527,7 +1521,7 @@ _hashlib.openssl_sha3_256
     data: object(c_default="NULL") = b''
     *
     usedforsecurity: bool = True
-    string: object(c_default="NULL") = None
+    [until 3.19] string as data: object(c_default="NULL") = None
 
 Returns a sha3-256 hash object; optionally initialized with a string
 
@@ -1535,10 +1529,10 @@ Returns a sha3-256 hash object; optionally initialized with a string
 
 static PyObject *
 _hashlib_openssl_sha3_256_impl(PyObject *module, PyObject *data,
-                               int usedforsecurity, PyObject *string)
-/*[clinic end generated code: output=9e520f537b3a4622 input=7987150939d5e352]*/
+                               int usedforsecurity)
+/*[clinic end generated code: output=1dc393218ac1473f input=2baf01df6786a1a8]*/
 {
-    CALL_HASHLIB_NEW(module, Py_hash_sha3_256, data, string, usedforsecurity);
+    CALL_HASHLIB_NEW(module, Py_hash_sha3_256, data, usedforsecurity);
 }
 
 /*[clinic input]
@@ -1547,7 +1541,7 @@ _hashlib.openssl_sha3_384
     data: object(c_default="NULL") = b''
     *
     usedforsecurity: bool = True
-    string: object(c_default="NULL") = None
+    [until 3.19] string as data: object(c_default="NULL") = None
 
 Returns a sha3-384 hash object; optionally initialized with a string
 
@@ -1555,10 +1549,10 @@ Returns a sha3-384 hash object; optionally initialized with a string
 
 static PyObject *
 _hashlib_openssl_sha3_384_impl(PyObject *module, PyObject *data,
-                               int usedforsecurity, PyObject *string)
-/*[clinic end generated code: output=d239ba0463fd6138 input=fc943401f67e3b81]*/
+                               int usedforsecurity)
+/*[clinic end generated code: output=23db434f4c9083f0 input=c8c8423683236688]*/
 {
-    CALL_HASHLIB_NEW(module, Py_hash_sha3_384, data, string, usedforsecurity);
+    CALL_HASHLIB_NEW(module, Py_hash_sha3_384, data, usedforsecurity);
 }
 
 /*[clinic input]
@@ -1567,7 +1561,7 @@ _hashlib.openssl_sha3_512
     data: object(c_default="NULL") = b''
     *
     usedforsecurity: bool = True
-    string: object(c_default="NULL") = None
+    [until 3.19] string as data: object(c_default="NULL") = None
 
 Returns a sha3-512 hash object; optionally initialized with a string
 
@@ -1575,10 +1569,10 @@ Returns a sha3-512 hash object; optionally initialized with a string
 
 static PyObject *
 _hashlib_openssl_sha3_512_impl(PyObject *module, PyObject *data,
-                               int usedforsecurity, PyObject *string)
-/*[clinic end generated code: output=17662f21038c2278 input=6601ddd2c6c1516d]*/
+                               int usedforsecurity)
+/*[clinic end generated code: output=563c940acc6d31a5 input=31a39f5e0239f806]*/
 {
-    CALL_HASHLIB_NEW(module, Py_hash_sha3_512, data, string, usedforsecurity);
+    CALL_HASHLIB_NEW(module, Py_hash_sha3_512, data, usedforsecurity);
 }
 #endif /* PY_OPENSSL_HAS_SHA3 */
 
@@ -1590,7 +1584,7 @@ _hashlib.openssl_shake_128
     data: object(c_default="NULL") = b''
     *
     usedforsecurity: bool = True
-    string: object(c_default="NULL") = None
+    [until 3.19] string as data: object(c_default="NULL") = None
 
 Returns a shake-128 variable hash object; optionally initialized with a string
 
@@ -1598,10 +1592,10 @@ Returns a shake-128 variable hash object; optionally initialized with a string
 
 static PyObject *
 _hashlib_openssl_shake_128_impl(PyObject *module, PyObject *data,
-                                int usedforsecurity, PyObject *string)
-/*[clinic end generated code: output=4e6afed8d18980ad input=0d2803af1158b23c]*/
+                                int usedforsecurity)
+/*[clinic end generated code: output=1c15ee8e7e9cd012 input=1b5e38dbf89f86e7]*/
 {
-    CALL_HASHLIB_NEW(module, Py_hash_shake_128, data, string, usedforsecurity);
+    CALL_HASHLIB_NEW(module, Py_hash_shake_128, data, usedforsecurity);
 }
 
 /*[clinic input]
@@ -1611,7 +1605,7 @@ _hashlib.openssl_shake_256
     data: object(c_default="NULL") = b''
     *
     usedforsecurity: bool = True
-    string: object(c_default="NULL") = None
+    [until 3.19] string as data: object(c_default="NULL") = None
 
 Returns a shake-256 variable hash object; optionally initialized with a string
 
@@ -1619,10 +1613,10 @@ Returns a shake-256 variable hash object; optionally initialized with a string
 
 static PyObject *
 _hashlib_openssl_shake_256_impl(PyObject *module, PyObject *data,
-                                int usedforsecurity, PyObject *string)
-/*[clinic end generated code: output=62481bce4a77d16c input=f27b98d9c749f55d]*/
+                                int usedforsecurity)
+/*[clinic end generated code: output=85490842de16d9d3 input=bc1b092ddadb14e0]*/
 {
-    CALL_HASHLIB_NEW(module, Py_hash_shake_256, data, string, usedforsecurity);
+    CALL_HASHLIB_NEW(module, Py_hash_shake_256, data, usedforsecurity);
 }
 #endif /* PY_OPENSSL_HAS_SHAKE */
 
