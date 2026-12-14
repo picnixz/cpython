@@ -30,6 +30,13 @@ extern int _PyUnicode_DecodeUTF8Writer(
     _Py_error_handler error_handler,
     const char *errors,
     Py_ssize_t *consumed);
+/* Decode UTF-8, skipping a leading BOM. Error positions, the error object
+   and *consumed are relative to s, BOM included. */
+extern PyObject* _PyUnicode_DecodeUTF8SigStateful(
+    const char *s,
+    Py_ssize_t size,
+    const char *errors,
+    Py_ssize_t *consumed);
 extern PyObject* _PyUnicode_ResizeCompact(
     PyObject *unicode,
     Py_ssize_t length);

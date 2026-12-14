@@ -16,12 +16,7 @@ def encode(input, errors='strict'):
             len(input))
 
 def decode(input, errors='strict'):
-    prefix = 0
-    if input[:3] == codecs.BOM_UTF8:
-        input = input[3:]
-        prefix = 3
-    (output, consumed) = codecs.utf_8_decode(input, errors, True)
-    return (output, consumed+prefix)
+    return codecs.utf_8_sig_decode(input, errors, True)
 
 class IncrementalEncoder(codecs.IncrementalEncoder):
     def __init__(self, errors='strict'):
@@ -53,19 +48,11 @@ class IncrementalDecoder(codecs.BufferedIncrementalDecoder):
 
     def _buffer_decode(self, input, errors, final):
         if self.first:
-            if len(input) < 3:
-                if codecs.BOM_UTF8.startswith(input):
-                    # not enough data to decide if this really is a BOM
-                    # => try again on the next call
-                    return ("", 0)
-                else:
-                    self.first = 0
-            else:
+            # The BOM is decided once any byte is consumed.
+            output, consumed = codecs.utf_8_sig_decode(input, errors, final)
+            if consumed:
                 self.first = 0
-                if input[:3] == codecs.BOM_UTF8:
-                    (output, consumed) = \
-                       codecs.utf_8_decode(input[3:], errors, final)
-                    return (output, consumed+3)
+            return output, consumed
         return codecs.utf_8_decode(input, errors, final)
 
     def reset(self):
@@ -103,18 +90,10 @@ class StreamReader(codecs.StreamReader):
             pass
 
     def decode(self, input, errors='strict'):
-        if len(input) < 3:
-            if codecs.BOM_UTF8.startswith(input):
-                # not enough data to decide if this is a BOM
-                # => try again on the next call
-                return ("", 0)
-        elif input[:3] == codecs.BOM_UTF8:
+        output, consumed = codecs.utf_8_sig_decode(input, errors)
+        if consumed:
             self.decode = codecs.utf_8_decode
-            (output, consumed) = codecs.utf_8_decode(input[3:],errors)
-            return (output, consumed+3)
-        # (else) no BOM present
-        self.decode = codecs.utf_8_decode
-        return codecs.utf_8_decode(input, errors)
+        return output, consumed
 
 ### encodings module API
 

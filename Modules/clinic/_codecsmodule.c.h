@@ -489,6 +489,67 @@ exit:
     return return_value;
 }
 
+PyDoc_STRVAR(_codecs_utf_8_sig_decode__doc__,
+"utf_8_sig_decode($module, data, errors=None, final=False, /)\n"
+"--\n"
+"\n");
+
+#define _CODECS_UTF_8_SIG_DECODE_METHODDEF    \
+    {"utf_8_sig_decode", _PyCFunction_CAST(_codecs_utf_8_sig_decode), METH_FASTCALL, _codecs_utf_8_sig_decode__doc__},
+
+static PyObject *
+_codecs_utf_8_sig_decode_impl(PyObject *module, Py_buffer *data,
+                              const char *errors, int final);
+
+static PyObject *
+_codecs_utf_8_sig_decode(PyObject *module, PyObject *const *args, Py_ssize_t nargs)
+{
+    PyObject *return_value = NULL;
+    Py_buffer data = {NULL, NULL};
+    const char *errors = NULL;
+    int final = 0;
+
+    if (!_PyArg_CheckPositional("utf_8_sig_decode", nargs, 1, 3)) {
+        goto exit;
+    }
+    if (PyObject_GetBuffer(args[0], &data, PyBUF_SIMPLE) != 0) {
+        goto exit;
+    }
+    if (nargs < 2) {
+        goto skip_optional;
+    }
+    if (args[1] == Py_None) {
+        errors = NULL;
+    }
+    else if (PyUnicode_Check(args[1])) {
+        errors = _PyUnicode_AsUTF8NoNUL(args[1]);
+        if (errors == NULL) {
+            goto exit;
+        }
+    }
+    else {
+        _PyArg_BadArgument("utf_8_sig_decode", "argument 2", "str or None", args[1]);
+        goto exit;
+    }
+    if (nargs < 3) {
+        goto skip_optional;
+    }
+    final = PyObject_IsTrue(args[2]);
+    if (final < 0) {
+        goto exit;
+    }
+skip_optional:
+    return_value = _codecs_utf_8_sig_decode_impl(module, &data, errors, final);
+
+exit:
+    /* Cleanup for data */
+    if (data.obj) {
+       PyBuffer_Release(&data);
+    }
+
+    return return_value;
+}
+
 PyDoc_STRVAR(_codecs_utf_16_decode__doc__,
 "utf_16_decode($module, data, errors=None, final=False, /)\n"
 "--\n"
@@ -2789,4 +2850,4 @@ exit:
 #ifndef _CODECS_ICONV_ENCODE_METHODDEF
     #define _CODECS_ICONV_ENCODE_METHODDEF
 #endif /* !defined(_CODECS_ICONV_ENCODE_METHODDEF) */
-/*[clinic end generated code: output=2bf386d7e284e6f3 input=a9049054013a1b77]*/
+/*[clinic end generated code: output=ebe2f1ee57a8ff6a input=a9049054013a1b77]*/

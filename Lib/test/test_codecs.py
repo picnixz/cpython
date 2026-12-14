@@ -2,6 +2,7 @@ import _codecs
 import codecs
 import contextlib
 import copy
+import functools
 import importlib
 import io
 import pickle
@@ -1168,6 +1169,61 @@ class UTF8SigTest(UTF8Test, unittest.TestCase):
 
             got = ostream.getvalue()
             self.assertEqual(got, unistring)
+
+    @support.subTests('data,start,end', [
+        (codecs.BOM_UTF8 + b"\xff", 3, 4),
+        (codecs.BOM_UTF8 + b"abc\xff", 6, 7),
+        (codecs.BOM_UTF8 + b"\xe2\x82", 3, 5),
+        (b"abc\xff", 3, 4),
+    ])
+    def test_decode_error_offsets(self, data, start, end):
+        with self.assertRaises(UnicodeDecodeError) as cm:
+            data.decode(self.encoding)
+        self.assertEqual(cm.exception.object, data)
+        self.assertEqual((cm.exception.start, cm.exception.end), (start, end))
+
+    def test_decode_error_handler_offsets(self):
+        seen = []
+        def handler(exc):
+            seen.append((exc.object, exc.start, exc.end))
+            return ("?", exc.end)
+        codecs.register_error("test.utf_8_sig_offsets", handler)
+        self.addCleanup(_codecs._unregister_error, "test.utf_8_sig_offsets")
+        data = self.BOM + b"ab\xff"
+        self.assertEqual(data.decode(self.encoding, "test.utf_8_sig_offsets"),
+                         "ab?")
+        self.assertEqual(seen, [(data, 5, 6)])
+
+    @support.subTests('chunks,start,end', [
+        ((codecs.BOM_UTF8 + b"abc\xff",), 6, 7),
+        ((codecs.BOM_UTF8[:2], codecs.BOM_UTF8[2:] + b"\xff"), 3, 4),
+    ])
+    def test_incremental_decode_error_offsets(self, chunks, start, end):
+        *head, last = chunks
+        d = codecs.getincrementaldecoder(self.encoding)()
+        for chunk in head:
+            self.assertEqual(d.decode(chunk), "")
+        with self.assertRaises(UnicodeDecodeError) as cm:
+            d.decode(last, final=True)
+        self.assertEqual(cm.exception.object, b"".join(chunks))
+        self.assertEqual((cm.exception.start, cm.exception.end), (start, end))
+
+    def test_incremental_decode_partial_bom_final(self):
+        d = codecs.getincrementaldecoder(self.encoding)()
+        with self.assertRaises(UnicodeDecodeError) as cm:
+            d.decode(self.BOM[:2], final=True)
+        self.assertEqual((cm.exception.start, cm.exception.end), (0, 2))
+
+    @support.subTests('reader', [
+        codecs.getreader("utf-8-sig"),
+        functools.partial(io.TextIOWrapper, encoding="utf-8-sig"),
+    ])
+    def test_stream_decode_error_offsets(self, reader):
+        data = self.BOM + b"abc\xff"
+        with self.assertRaises(UnicodeDecodeError) as cm:
+            reader(io.BytesIO(data)).read()
+        self.assertEqual(cm.exception.object, data)
+        self.assertEqual((cm.exception.start, cm.exception.end), (6, 7))
 
 
 class EscapeDecodeTest(unittest.TestCase):

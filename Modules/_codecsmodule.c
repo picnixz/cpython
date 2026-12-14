@@ -291,6 +291,25 @@ _codecs_utf_8_decode_impl(PyObject *module, Py_buffer *data,
 }
 
 /*[clinic input]
+_codecs.utf_8_sig_decode
+    data: Py_buffer
+    errors: str(accept={str, NoneType}) = None
+    final: bool = False
+    /
+[clinic start generated code]*/
+
+static PyObject *
+_codecs_utf_8_sig_decode_impl(PyObject *module, Py_buffer *data,
+                              const char *errors, int final)
+/*[clinic end generated code: output=1624676032352fd2 input=658885d714522ce6]*/
+{
+    Py_ssize_t consumed = data->len;
+    PyObject *decoded = _PyUnicode_DecodeUTF8SigStateful(
+        data->buf, data->len, errors, final ? NULL : &consumed);
+    return codec_tuple(decoded, consumed);
+}
+
+/*[clinic input]
 _codecs.utf_16_decode
     data: Py_buffer
     errors: str(accept={str, NoneType}) = None
@@ -1119,6 +1138,7 @@ static PyMethodDef _codecs_functions[] = {
     _CODECS_ESCAPE_DECODE_METHODDEF
     _CODECS_UTF_8_ENCODE_METHODDEF
     _CODECS_UTF_8_DECODE_METHODDEF
+    _CODECS_UTF_8_SIG_DECODE_METHODDEF
     _CODECS_UTF_7_ENCODE_METHODDEF
     _CODECS_UTF_7_DECODE_METHODDEF
     _CODECS_UTF_16_ENCODE_METHODDEF

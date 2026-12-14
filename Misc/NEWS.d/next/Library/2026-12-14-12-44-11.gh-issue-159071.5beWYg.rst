@@ -1,0 +1,5 @@
+The ``utf-8-sig`` codec now reports :exc:`UnicodeDecodeError` positions and
+:attr:`~UnicodeError.object` relative to the whole input, including the
+BOM, as the ``utf-16`` and ``utf-32`` codecs do. In addition, its
+incremental decoder now raises :exc:`UnicodeDecodeError` instead of
+dropping a truncated BOM passed to its final call. Patch by Bénédikt Tran.

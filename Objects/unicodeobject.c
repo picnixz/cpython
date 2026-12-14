@@ -5312,14 +5312,18 @@ onError:
 }
 
 
+/* Decode the UTF-8 bytes in [s, end). Error positions, the error object
+   and *consumed are relative to starts, so [starts, s) counts as
+   consumed. */
 static PyObject *
-unicode_decode_utf8(const char *s, Py_ssize_t size,
-                    _Py_error_handler error_handler, const char *errors,
-                    Py_ssize_t *consumed)
+unicode_decode_utf8_from(const char *starts, const char *s, const char *end,
+                         _Py_error_handler error_handler, const char *errors,
+                         Py_ssize_t *consumed)
 {
+    Py_ssize_t size = end - s;
     if (size == 0) {
         if (consumed) {
-            *consumed = 0;
+            *consumed = end - starts;
         }
         _Py_RETURN_UNICODE_EMPTY();
     }
@@ -5327,7 +5331,7 @@ unicode_decode_utf8(const char *s, Py_ssize_t size,
     /* ASCII is equivalent to the first 128 ordinals in Unicode. */
     if (size == 1 && (unsigned char)s[0] < 128) {
         if (consumed) {
-            *consumed = 1;
+            *consumed = end - starts;
         }
         return get_latin1_char((unsigned char)s[0]);
     }
@@ -5339,10 +5343,7 @@ unicode_decode_utf8(const char *s, Py_ssize_t size,
         return NULL;
     }
 
-    const char *starts = s;
-    const char *end = s + size;
-
-    Py_ssize_t pos = find_first_nonascii((const unsigned char*)starts, (const unsigned char*)end);
+    Py_ssize_t pos = find_first_nonascii((const unsigned char*)s, (const unsigned char*)end);
     if (pos == size) {  // fast path: ASCII string.
         PyObject *u = PyUnicode_New(size, 127);
         if (u == NULL) {
@@ -5350,7 +5351,7 @@ unicode_decode_utf8(const char *s, Py_ssize_t size,
         }
         memcpy(PyUnicode_1BYTE_DATA(u), s, size);
         if (consumed) {
-            *consumed = size;
+            *consumed = end - starts;
         }
         return u;
     }
@@ -5402,6 +5403,16 @@ unicode_decode_utf8(const char *s, Py_ssize_t size,
         return NULL;
     }
     return _PyUnicodeWriter_Finish(&writer);
+}
+
+
+static PyObject *
+unicode_decode_utf8(const char *s, Py_ssize_t size,
+                    _Py_error_handler error_handler, const char *errors,
+                    Py_ssize_t *consumed)
+{
+    return unicode_decode_utf8_from(s, s, s + size,
+                                    error_handler, errors, consumed);
 }
 
 
@@ -5474,6 +5485,26 @@ PyUnicode_DecodeUTF8Stateful(const char *s,
     return unicode_decode_utf8(s, size,
                                errors ? _Py_ERROR_UNKNOWN : _Py_ERROR_STRICT,
                                errors, consumed);
+}
+
+
+#define UTF8_BOM "\xef\xbb\xbf"
+#define UTF8_BOM_LENGTH ((Py_ssize_t)(sizeof(UTF8_BOM) - 1))
+
+PyObject *
+_PyUnicode_DecodeUTF8SigStateful(const char *s,
+                                 Py_ssize_t size,
+                                 const char *errors,
+                                 Py_ssize_t *consumed)
+{
+    const char *start = s;
+    if (size >= UTF8_BOM_LENGTH && memcmp(s, UTF8_BOM, UTF8_BOM_LENGTH) == 0) {
+        start += UTF8_BOM_LENGTH;
+    }
+    _Py_error_handler error_handler = errors ? _Py_ERROR_UNKNOWN
+                                             : _Py_ERROR_STRICT;
+    return unicode_decode_utf8_from(s, start, s + size,
+                                    error_handler, errors, consumed);
 }
 
 
